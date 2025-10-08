@@ -5,12 +5,13 @@ import com.psicovirtual.auth.dao.*;
 import com.psicovirtual.auth.dto.email.EmailRequestDTO;
 import com.psicovirtual.auth.entities.Role;
 import com.psicovirtual.auth.entities.User;
+import com.psicovirtual.auth.mapper.IEntityMapper;
 import com.psicovirtual.auth.utils.enums.*;
 import com.psicovirtual.auth.exception.NotFoundException;
 import com.psicovirtual.auth.exception.UserException;
 import com.psicovirtual.auth.dto.auth.AuthRequest;
 import com.psicovirtual.auth.dto.auth.AuthResponse;
-import com.psicovirtual.auth.dto.auth.RegisterRequest;
+import com.psicovirtual.auth.dto.auth.UserDTO;
 import com.psicovirtual.auth.dto.auth.UpdPwdRequest;
 import com.psicovirtual.auth.service.email.imp.EmailService;
 import io.jsonwebtoken.JwtException;
@@ -40,6 +41,7 @@ public class AuthService {
     private final RoleService roleService;
     private final LanguageService languageService;
     private final UserStatusService userStatusService;
+    private final CountryService countryService;
     private final AuthenticationManager authenticationManager;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final JwtService jwtService;
@@ -55,29 +57,30 @@ public class AuthService {
     private final EmailService emailService;
 
     /** Method to register a new user
-     * @param registerRequest
+     * @param userDTO
      * @param issuer
      * @return
      * @throws UserException
      */
-    public AuthResponse register(RegisterRequest registerRequest, String issuer) throws UserException {
-        log.info("register user: " + registerRequest.getEmail());
+    @Transactional
+    public AuthResponse register(UserDTO userDTO, String issuer) throws UserException {
+        log.info("register user: " + userDTO.getEmail());
         String jwt;
         String refreshJwt;
         Set<Role> roles = new HashSet<>();
 
         try{
 
-            log.info("role to find: " + registerRequest.getRole());
+            log.info("role to find: " + userDTO.getRole());
 
-            var language = this.languageService.getLanguage(registerRequest.getLanguage().name());
+            var language = this.languageService.getLanguage(userDTO.getLanguage().name());
 
-            var role = this.roleService.getRole(registerRequest.getRole().name());
+            var role = this.roleService.getRole(userDTO.getRole().name());
 
             if(RoleEnum.USER.name().equalsIgnoreCase(role.getRoleName()) || RoleEnum.THERAPIST.name().equalsIgnoreCase(role.getRoleName())){
                 roles.add(role);
             }else{
-                throw new UserException("Role " + registerRequest.getRole().name() + " not allowed");
+                throw new UserException("Role " + userDTO.getRole().name() + " not allowed");
             }
 
             var userStatus = this.userStatusService.getUserStatus(UserStatusEnum.PENDING.name());
@@ -86,14 +89,17 @@ public class AuthService {
                 userStatus = this.userStatusService.getUserStatus(UserStatusEnum.ACTIVE.name());
             }
 
-            var user = User.builder().username(registerRequest.getUsername()).
-                    password(this.bCryptPasswordEncoder.encode(registerRequest.getPassword())).
-                    email(registerRequest.getEmail()).roles(roles).status(userStatus).
-                    language(language).build();
+            final String encPwd = this.bCryptPasswordEncoder.encode(userDTO.getPassword());
+            userDTO.setPassword(encPwd);
+
+            var userCountry = this.countryService.getCountryByName(userDTO.getCountry());
+
+            var user = IEntityMapper.INSTANCE.UserDTOToEntity(userDTO, roles, userStatus, language, userCountry);
+
 
             this.userService.saveUser(user);
 
-            buildRegistrationEmailNotification(registerRequest, UserStatusEnum.fromId(userStatus.getStatusName()));
+            buildRegistrationEmailNotification(userDTO, UserStatusEnum.fromId(userStatus.getStatusName()));
 
             log.info("user saved. Generating token");
 
@@ -245,38 +251,38 @@ public class AuthService {
     }
 
     /** Method to build the email notification once the user is registered
-     * @param registerRequest
+     * @param userDTO
      * @param userStatusEnum
      */
-    private void buildRegistrationEmailNotification(RegisterRequest registerRequest, UserStatusEnum userStatusEnum) {
+    private void buildRegistrationEmailNotification(UserDTO userDTO, UserStatusEnum userStatusEnum) {
 
         var emailValues = new HashMap<EmailContentEnum, String>();
-        emailValues.put(EmailContentEnum.NAME, registerRequest.getUsername());
+        emailValues.put(EmailContentEnum.NAME, userDTO.getUsername());
 
-        switch (registerRequest.getRole()){
+        switch (userDTO.getRole()){
 
             case USER:
-                log.info("New USER registered: " + registerRequest.getUsername());
+                log.info("New USER registered: " + userDTO.getUsername());
 
                 var userEmailRequest = EmailRequestDTO.builder().
                         emailType(EmailTypeEnum.WELCOME_USER).
-                        language(registerRequest.getLanguage()).
-                        emails(Set.of(registerRequest.getEmail())).
+                        language(userDTO.getLanguage()).
+                        emails(Set.of(userDTO.getEmail())).
                         values(emailValues).
                         build();
                 this.emailService.sendEmail(userEmailRequest);
 
                 break;
             case THERAPIST:
-                log.info("New THERAPIST registered: " + registerRequest.getUsername());
+                log.info("New THERAPIST registered: " + userDTO.getUsername());
 
                 var emailType = UserStatusEnum.ACTIVE.equals(userStatusEnum.name()) ?
                         EmailTypeEnum.WELCOME_THERAPIST : EmailTypeEnum.PENDING_THERAPIST;
 
                 var therapistRegisterRequest = EmailRequestDTO.builder().
                         emailType(emailType).
-                        language(registerRequest.getLanguage()).
-                        emails(Set.of(registerRequest.getEmail())).
+                        language(userDTO.getLanguage()).
+                        emails(Set.of(userDTO.getEmail())).
                         values(emailValues).
                         build();
 

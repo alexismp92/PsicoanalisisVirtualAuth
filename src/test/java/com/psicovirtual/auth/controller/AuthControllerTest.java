@@ -3,15 +3,13 @@ package com.psicovirtual.auth.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.psicovirtual.auth.dao.PasswordResetTokenService;
 import com.psicovirtual.auth.dto.auth.AuthRequest;
-import com.psicovirtual.auth.dto.auth.RegisterRequest;
+import com.psicovirtual.auth.dto.auth.UserDTO;
 import com.psicovirtual.auth.dto.auth.ResetPwdRequest;
 import com.psicovirtual.auth.dto.auth.UpdPwdRequest;
 import com.psicovirtual.auth.entities.PasswordResetToken;
-import com.psicovirtual.auth.service.email.imp.EmailService;
 import com.psicovirtual.auth.utils.enums.LanguageEnum;
 import com.psicovirtual.auth.utils.enums.RoleEnum;
 import org.junit.jupiter.api.*;
-import org.mockito.InjectMocks;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -21,8 +19,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import java.util.Set;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -50,22 +46,44 @@ public class AuthControllerTest {
     @Test
     @Order(1)
     void register() throws Exception {
-        var registerRequest = RegisterRequest.builder()
-                .username("testingUser").password("123456").email("test@gmail.com").role(RoleEnum.USER).
-                language(LanguageEnum.ENGLISH).build();
+
+        var jsonRequest = """
+                {
+                  "username": "jhon_doe",
+                  "password": "123456",
+                  "role": "USER",
+                  "language": "ENGLISH",
+                  "name": "jhon",
+                  "lastname": "doe",
+                  "secondLastname": "",
+                  "dob": "1992-03-15",
+                  "country": "United States",
+                  "phone": {
+                    "phoneId": 0,
+                    "phoneNumber": "1234567890",
+                    "phoneCountry": {
+                    "countryId": 0,
+                    "countryName": "UNITED STATES",
+                    "iso2": "US",
+                    "countryCode": "+1"
+                    }
+                  },
+                  "email": "jhon_doe@hotmail.com"
+                }
+                """;
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
+                        .content(jsonRequest))
                 .andExpect(status().isOk());
     }
 
     @Test
     @Order(2)
     void login() throws Exception {
-        var authRequest = AuthRequest.builder().username("testingUser").password("123456").build();
+        var authRequest = AuthRequest.builder().username("jhon_doe").password("123456").build();
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -78,7 +96,7 @@ public class AuthControllerTest {
     @Order(3)
     void sendResetPasswordToken() throws Exception {
 
-        var resetPwdRequest = ResetPwdRequest.builder().email("test@gmail.com").build();
+        var resetPwdRequest = ResetPwdRequest.builder().email("jhon_doe@hotmail.com").build();
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/reset-password")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -105,27 +123,79 @@ public class AuthControllerTest {
 
     @Test
     void register_DuplicatedUsername() throws Exception {
-        var registerRequest = RegisterRequest.builder()
-                .username("testingUser").password("123456").email("test_new@gmail.com").role(RoleEnum.USER).build();
+
+        var jsonRequest = """
+                {
+                  "username": "jhon_doe",
+                  "password": "123456",
+                  "role": "USER",
+                  "language": "ENGLISH",
+                  "name": "jhon",
+                  "lastname": "doe",
+                  "secondLastname": "",
+                  "dob": "1992-03-15",
+                  "country": "United States",
+                  "phone": {
+                    "phoneId": 0,
+                    "phoneNumber": "1234567890",
+                    "phoneCountry": {
+                    "countryId": 0,
+                    "countryName": "UNITED STATES",
+                    "iso2": "US",
+                    "countryCode": "+1"
+                    }
+                  },
+                  "email": "jhon_doe@hotmail.com"
+                }
+                """;
+
+        //var registerRequest = UserDTO.builder()
+        //        .username("testingUser").password("123456").email("test_new@gmail.com").role(RoleEnum.USER).build();
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
+                        .content(jsonRequest))
                 .andExpect(status().isBadRequest());
     }
 
     @Test
     void register_DuplicatedEmail() throws Exception {
-        var registerRequest = RegisterRequest.builder()
-                .username("newTestingUser").password("fjdsn82yuh").email("test@gmail.com").role(RoleEnum.USER).build();
+
+        var jsonRequest = """
+                {
+                  "username": "jane_doe",
+                  "password": "123456",
+                  "role": "USER",
+                  "language": "ENGLISH",
+                  "name": "jane",
+                  "lastname": "doe",
+                  "secondLastname": "",
+                  "dob": "1992-03-15",
+                  "country": "United States",
+                  "phone": {
+                    "phoneId": 0,
+                    "phoneNumber": "1234567890",
+                    "phoneCountry": {
+                    "countryId": 0,
+                    "countryName": "UNITED STATES",
+                    "iso2": "US",
+                    "countryCode": "+1"
+                    }
+                  },
+                  "email": "jhon_doe@hotmail.com"
+                }
+                """;
+
+        //var registerRequest = UserDTO.builder()
+        //        .username("newTestingUser").password("fjdsn82yuh").email("test@gmail.com").role(RoleEnum.USER).build();
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(registerRequest)))
+                        .content(jsonRequest))
                 .andExpect(status().isBadRequest());
     }
 
@@ -142,7 +212,7 @@ public class AuthControllerTest {
 
     @Test
     void login_invalidPassword() throws Exception {
-        var authRequest = AuthRequest.builder().username("testingUser").password("cnjdslkjsda").build();
+        var authRequest = AuthRequest.builder().username("jhon_doe").password("cnjdslkjsda").build();
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)

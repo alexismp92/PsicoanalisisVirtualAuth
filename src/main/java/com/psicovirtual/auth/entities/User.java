@@ -1,16 +1,20 @@
 package com.psicovirtual.auth.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Set;
@@ -35,6 +39,14 @@ public class User implements UserDetails {
     private String password;
     @Column(unique = true, nullable = false)
     private String email;
+    @Column(nullable = false)
+    private String name;
+    @Column(nullable = false)
+    private String middleName;
+    @Column(nullable = false)
+    private String lastname;
+    private String secondLastname;
+    private LocalDate dob;
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime registrationDate;
@@ -42,7 +54,7 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private LocalDateTime updatedDate;
     @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "user_role",
+    @JoinTable(name = "users_roles",
         joinColumns = { @JoinColumn(name = "userId") },
         inverseJoinColumns = { @JoinColumn(name = "roleId") })
     private Set<Role> roles;
