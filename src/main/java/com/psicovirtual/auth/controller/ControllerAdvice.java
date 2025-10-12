@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -28,7 +29,7 @@ public class ControllerAdvice {
         HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
         log.error("Exception captured: " + ex.getLocalizedMessage());
 
-        if(ex instanceof HttpMessageNotReadableException || ex instanceof UserException){
+        if(ex instanceof HttpMessageNotReadableException || ex instanceof UserException ||  ex instanceof MethodArgumentNotValidException){
             error = ErrorMessage.builder().httpCode(HttpStatus.BAD_REQUEST).message(ex.getMessage()).time(LocalDateTime.now()).build();
         }else if(ex instanceof JwtException){
             error = ErrorMessage.builder().httpCode(HttpStatus.UNAUTHORIZED).message(UNAUTHORIZED_MSG).time(LocalDateTime.now()).build();
@@ -36,6 +37,7 @@ public class ControllerAdvice {
             error = ErrorMessage.builder().httpCode(HttpStatus.FORBIDDEN).message(FORBIDDEN_MSG).time(LocalDateTime.now()).build();
         }else{
             error = ErrorMessage.builder().httpCode(HttpStatus.INTERNAL_SERVER_ERROR).message(ex.getMessage()).time(LocalDateTime.now()).build();
+            httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
         }
 
         return new ResponseEntity<>(error, httpStatus);

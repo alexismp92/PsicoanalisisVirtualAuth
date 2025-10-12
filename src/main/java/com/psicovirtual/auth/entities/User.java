@@ -1,15 +1,12 @@
 package com.psicovirtual.auth.entities;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -26,7 +23,8 @@ import static com.psicovirtual.auth.utils.Constants.ROLE_PREFIX;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Entity(name = "APP_USERS")
+@Entity
+@Table(name = "APP_USERS")
 public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_seq")
@@ -64,6 +62,25 @@ public class User implements UserDetails {
     @OneToOne
     @JoinColumn(name = "language_id", nullable = false)
     private Language language;
+    @OneToOne
+    @JoinColumn(name = "country_id", nullable = false)
+    private Country country;
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(name = "users_phones",
+            joinColumns = { @JoinColumn(name = "userId") },
+            inverseJoinColumns = { @JoinColumn(name = "phoneId") })
+    private Set<Phone> phones;
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(name = "users_docs",
+            joinColumns = { @JoinColumn(name = "userId") },
+            inverseJoinColumns = { @JoinColumn(name = "documentId") })
+    private Set<Document> documents;
+
+    @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @JoinTable(name = "users_educations",
+            joinColumns = { @JoinColumn(name = "userId") },
+            inverseJoinColumns = { @JoinColumn(name = "educationId") })
+    private Set<Education> educations;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {

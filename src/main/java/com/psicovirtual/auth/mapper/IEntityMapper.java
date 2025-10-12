@@ -1,6 +1,6 @@
 package com.psicovirtual.auth.mapper;
 
-import com.psicovirtual.auth.dto.auth.UserDTO;
+import com.psicovirtual.auth.dto.auth.UserRegistrationDTO;
 import com.psicovirtual.auth.entities.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -16,10 +16,17 @@ public interface IEntityMapper {
     @Mapping(source = "roles", target = "roles")
     @Mapping(source = "status", target = "status")
     @Mapping(source = "language", target = "language")
-    User UserDTOToEntity(UserDTO user,
+    @Mapping(source = "country", target = "country")
+    @Mapping(source = "phones", target = "phones")
+    @Mapping(source = "documents", target = "documents")
+    @Mapping(source = "educations", target = "educations")
+    User UserRegistrationDTOToEntity(UserRegistrationDTO user,
                          Set<Role> roles,
                          UserStatus status,
                          Language language,
-                         Country country);
+                         Country country,
+                         Set<Phone> phones,
+                         Set<Document> documents,
+                         Set<Education> educations);
 
 }

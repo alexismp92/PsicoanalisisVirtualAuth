@@ -24,9 +24,9 @@ public class AuthController{
 
     @PostMapping("/register")
     @Operation(summary = "Register a new user", description = "Registers a new user")
-    public ResponseEntity<AuthResponse> register(@Valid @RequestBody UserDTO userDTO,
+    public ResponseEntity<AuthResponse> register(@Valid @RequestBody UserRegistrationDTO userRegistrationDTO,
                                                  HttpServletRequest request) throws Exception {
-        return new ResponseEntity<>(authService.register(userDTO, request.getRequestURL().toString()),HttpStatus.OK);
+        return new ResponseEntity<>(authService.register(userRegistrationDTO, request.getRequestURL().toString()),HttpStatus.OK);
     }
 
     @PostMapping("/login")

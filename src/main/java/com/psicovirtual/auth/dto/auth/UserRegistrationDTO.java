@@ -9,10 +9,11 @@ import lombok.Data;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 @Data
 @Builder
-public class UserDTO {
+public class UserRegistrationDTO {
     @PositiveOrZero
     private long userId;
     @NotBlank
@@ -38,5 +39,7 @@ public class UserDTO {
     @DateTimeFormat(pattern = "DD-MM-YYYY")
     private LocalDate dob;
     private String country;
-    private PhoneDTO phone;
+    private Set<PhoneDTO> phones;
+    private Set<String> documents;
+    private Set<EducationDTO> educations;
 }

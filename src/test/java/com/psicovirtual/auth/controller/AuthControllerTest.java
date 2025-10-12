@@ -3,12 +3,9 @@ package com.psicovirtual.auth.controller;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.psicovirtual.auth.dao.PasswordResetTokenService;
 import com.psicovirtual.auth.dto.auth.AuthRequest;
-import com.psicovirtual.auth.dto.auth.UserDTO;
 import com.psicovirtual.auth.dto.auth.ResetPwdRequest;
 import com.psicovirtual.auth.dto.auth.UpdPwdRequest;
 import com.psicovirtual.auth.entities.PasswordResetToken;
-import com.psicovirtual.auth.utils.enums.LanguageEnum;
-import com.psicovirtual.auth.utils.enums.RoleEnum;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -51,23 +48,29 @@ public class AuthControllerTest {
                 {
                   "username": "jhon_doe",
                   "password": "123456",
-                  "role": "USER",
+                  "role": "THERAPIST",
                   "language": "ENGLISH",
                   "name": "jhon",
                   "lastname": "doe",
                   "secondLastname": "",
                   "dob": "1992-03-15",
                   "country": "United States",
-                  "phone": {
-                    "phoneId": 0,
-                    "phoneNumber": "1234567890",
-                    "phoneCountry": {
-                    "countryId": 0,
-                    "countryName": "UNITED STATES",
-                    "iso2": "US",
-                    "countryCode": "+1"
-                    }
-                  },
+                  "phones": [
+                        {
+                          "phoneType": "MOBILE",
+                          "country": "United States",
+                          "phoneNumber": "1234567890"
+                        }
+                      ],
+                      "documents": [
+                        "/documents/img_94079318023.jpg"
+                      ],
+                      "educations": [
+                        {
+                          "degree" : "MASTER",
+                          "fieldOfStudy" : "Psychology"
+                        }
+                      ],
                   "email": "jhon_doe@hotmail.com"
                 }
                 """;
@@ -135,22 +138,17 @@ public class AuthControllerTest {
                   "secondLastname": "",
                   "dob": "1992-03-15",
                   "country": "United States",
-                  "phone": {
-                    "phoneId": 0,
-                    "phoneNumber": "1234567890",
-                    "phoneCountry": {
-                    "countryId": 0,
-                    "countryName": "UNITED STATES",
-                    "iso2": "US",
-                    "countryCode": "+1"
-                    }
-                  },
+                  "phones": [
+                       {
+                         "phoneType": "MOBILE",
+                         "country": "United States",
+                         "phoneNumber": "1234567890"
+                       }
+                     ],
                   "email": "jhon_doe@hotmail.com"
                 }
                 """;
 
-        //var registerRequest = UserDTO.builder()
-        //        .username("testingUser").password("123456").email("test_new@gmail.com").role(RoleEnum.USER).build();
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/register")
@@ -174,22 +172,16 @@ public class AuthControllerTest {
                   "secondLastname": "",
                   "dob": "1992-03-15",
                   "country": "United States",
-                  "phone": {
-                    "phoneId": 0,
-                    "phoneNumber": "1234567890",
-                    "phoneCountry": {
-                    "countryId": 0,
-                    "countryName": "UNITED STATES",
-                    "iso2": "US",
-                    "countryCode": "+1"
-                    }
-                  },
+                  "phones": [
+                       {
+                         "phoneType": "MOBILE",
+                         "country": "United States",
+                         "phoneNumber": "1234567890"
+                       }
+                     ],
                   "email": "jhon_doe@hotmail.com"
                 }
                 """;
-
-        //var registerRequest = UserDTO.builder()
-        //        .username("newTestingUser").password("fjdsn82yuh").email("test@gmail.com").role(RoleEnum.USER).build();
 
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/register")

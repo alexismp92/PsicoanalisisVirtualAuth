@@ -3,15 +3,14 @@ package com.psicovirtual.auth.service;
 import com.psicovirtual.auth.component.CompanyProperties;
 import com.psicovirtual.auth.dao.*;
 import com.psicovirtual.auth.dto.email.EmailRequestDTO;
-import com.psicovirtual.auth.entities.Role;
-import com.psicovirtual.auth.entities.User;
+import com.psicovirtual.auth.entities.*;
 import com.psicovirtual.auth.mapper.IEntityMapper;
 import com.psicovirtual.auth.utils.enums.*;
 import com.psicovirtual.auth.exception.NotFoundException;
 import com.psicovirtual.auth.exception.UserException;
 import com.psicovirtual.auth.dto.auth.AuthRequest;
 import com.psicovirtual.auth.dto.auth.AuthResponse;
-import com.psicovirtual.auth.dto.auth.UserDTO;
+import com.psicovirtual.auth.dto.auth.UserRegistrationDTO;
 import com.psicovirtual.auth.dto.auth.UpdPwdRequest;
 import com.psicovirtual.auth.service.email.imp.EmailService;
 import io.jsonwebtoken.JwtException;
@@ -42,6 +41,8 @@ public class AuthService {
     private final LanguageService languageService;
     private final UserStatusService userStatusService;
     private final CountryService countryService;
+    private final PhoneTypeService phoneTypeService;
+    private final DegreeService degreeService;
     private final AuthenticationManager authenticationManager;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final JwtService jwtService;
@@ -57,30 +58,30 @@ public class AuthService {
     private final EmailService emailService;
 
     /** Method to register a new user
-     * @param userDTO
+     * @param userRegistrationDTO
      * @param issuer
      * @return
      * @throws UserException
      */
-    @Transactional
-    public AuthResponse register(UserDTO userDTO, String issuer) throws UserException {
-        log.info("register user: " + userDTO.getEmail());
+    public AuthResponse register(UserRegistrationDTO userRegistrationDTO, String issuer) throws UserException {
+        log.info("register user: " + userRegistrationDTO.getEmail());
         String jwt;
         String refreshJwt;
         Set<Role> roles = new HashSet<>();
 
         try{
+            validateTherapistFields(userRegistrationDTO);
 
-            log.info("role to find: " + userDTO.getRole());
+            log.info("role to find: " + userRegistrationDTO.getRole());
 
-            var language = this.languageService.getLanguage(userDTO.getLanguage().name());
+            var role = this.roleService.getRole(userRegistrationDTO.getRole().name());
 
-            var role = this.roleService.getRole(userDTO.getRole().name());
+            var language = this.languageService.getLanguage(userRegistrationDTO.getLanguage().name());
 
             if(RoleEnum.USER.name().equalsIgnoreCase(role.getRoleName()) || RoleEnum.THERAPIST.name().equalsIgnoreCase(role.getRoleName())){
                 roles.add(role);
             }else{
-                throw new UserException("Role " + userDTO.getRole().name() + " not allowed");
+                throw new UserException("Role " + userRegistrationDTO.getRole().name() + " not allowed");
             }
 
             var userStatus = this.userStatusService.getUserStatus(UserStatusEnum.PENDING.name());
@@ -89,17 +90,28 @@ public class AuthService {
                 userStatus = this.userStatusService.getUserStatus(UserStatusEnum.ACTIVE.name());
             }
 
-            final String encPwd = this.bCryptPasswordEncoder.encode(userDTO.getPassword());
-            userDTO.setPassword(encPwd);
+            final String encPwd = this.bCryptPasswordEncoder.encode(userRegistrationDTO.getPassword());
+            userRegistrationDTO.setPassword(encPwd);
 
-            var userCountry = this.countryService.getCountryByName(userDTO.getCountry());
+            var userCountry = this.countryService.getCountryByName(userRegistrationDTO.getCountry());
 
-            var user = IEntityMapper.INSTANCE.UserDTOToEntity(userDTO, roles, userStatus, language, userCountry);
+            var phones = buildPhones(userRegistrationDTO);
 
+            Set<Document> documents = null;
+            Set<Education> educations = null;
+
+            if(RoleEnum.THERAPIST.name().equalsIgnoreCase(role.getRoleName())){
+                log.info("Set therapist registration");
+                documents = buildDocuments(userRegistrationDTO);
+                educations = buildEducations(userRegistrationDTO);
+            }
+
+            var user = IEntityMapper.INSTANCE.
+                    UserRegistrationDTOToEntity(userRegistrationDTO, roles, userStatus, language, userCountry, phones, documents, educations);
 
             this.userService.saveUser(user);
 
-            buildRegistrationEmailNotification(userDTO, UserStatusEnum.fromId(userStatus.getStatusName()));
+            buildRegistrationEmailNotification(userRegistrationDTO, UserStatusEnum.fromId(userStatus.getStatusName()));
 
             log.info("user saved. Generating token");
 
@@ -112,6 +124,25 @@ public class AuthService {
         }
 
         return AuthResponse.builder().accessToken(jwt).refreshToken(refreshJwt).build();
+    }
+
+    /** Method to validate therapist fields
+     * @param userRegistrationDTO
+     * @throws UserException
+     */
+    private void validateTherapistFields(UserRegistrationDTO userRegistrationDTO) throws UserException {
+
+        if(RoleEnum.THERAPIST.equals(userRegistrationDTO.getRole())){
+            log.info("Validate therapist fields");
+
+            if(userRegistrationDTO.getDocuments().isEmpty()){
+                throw new UserException("Therapist must provide at least one document");
+            }
+
+            if(userRegistrationDTO.getEducations().isEmpty()){
+                throw new UserException("Therapist must provide at least one education");
+            }
+        }
     }
 
     /** Method to login a user
@@ -221,6 +252,48 @@ public class AuthService {
         return AuthResponse.builder().accessToken(jwt).refreshToken(refreshJwt).build();
     }
 
+    /** Method to build the phones set from the DTO
+     * @param userRegistrationDTO
+     * @return
+     * @throws NotFoundException
+     */
+    private Set<Phone> buildPhones(UserRegistrationDTO userRegistrationDTO) throws NotFoundException {
+        Set<Phone> phones = new HashSet<>();
+        for(var phone : userRegistrationDTO.getPhones()){
+            var phoneCountry = this.countryService.getCountryByName(phone.getCountry());
+            var phoneType = this.phoneTypeService.getPhoneType(phone.getPhoneType().name());
+            var phoneNumber = phone.getPhoneNumber();
+            phones.add(Phone.builder().country(phoneCountry).phoneType(phoneType).phone(phoneNumber).build());
+        }
+        return phones;
+    }
+
+    /** Method to build the documents set from the DTO
+     * @param userRegistrationDTO
+     * @return
+     */
+    private Set<Document> buildDocuments(UserRegistrationDTO userRegistrationDTO){
+        Set<Document> documents = new HashSet<>();
+        for(var document : userRegistrationDTO.getDocuments()){
+            documents.add(Document.builder().location(document).build());
+        }
+        return documents;
+    }
+
+    /** Method to build the educations set from the DTO
+     * @param userRegistrationDTO
+     * @return
+     * @throws NotFoundException
+     */
+    private Set<Education> buildEducations(UserRegistrationDTO userRegistrationDTO) throws NotFoundException {
+        Set<Education> educations = new HashSet<>();
+        for(var education : userRegistrationDTO.getEducations()){
+            var degree = this.degreeService.getDegree(education.getDegree().name());
+            educations.add(Education.builder().fieldOfStudy(education.getFieldOfStudy()).degree(degree).build());
+        }
+        return educations;
+    }
+
     private User getAuthenticatedUser(String authorization) {
         String username;
         String token;
@@ -251,38 +324,38 @@ public class AuthService {
     }
 
     /** Method to build the email notification once the user is registered
-     * @param userDTO
+     * @param userRegistrationDTO
      * @param userStatusEnum
      */
-    private void buildRegistrationEmailNotification(UserDTO userDTO, UserStatusEnum userStatusEnum) {
+    private void buildRegistrationEmailNotification(UserRegistrationDTO userRegistrationDTO, UserStatusEnum userStatusEnum) {
 
         var emailValues = new HashMap<EmailContentEnum, String>();
-        emailValues.put(EmailContentEnum.NAME, userDTO.getUsername());
+        emailValues.put(EmailContentEnum.NAME, userRegistrationDTO.getUsername());
 
-        switch (userDTO.getRole()){
+        switch (userRegistrationDTO.getRole()){
 
             case USER:
-                log.info("New USER registered: " + userDTO.getUsername());
+                log.info("New USER registered: " + userRegistrationDTO.getUsername());
 
                 var userEmailRequest = EmailRequestDTO.builder().
                         emailType(EmailTypeEnum.WELCOME_USER).
-                        language(userDTO.getLanguage()).
-                        emails(Set.of(userDTO.getEmail())).
+                        language(userRegistrationDTO.getLanguage()).
+                        emails(Set.of(userRegistrationDTO.getEmail())).
                         values(emailValues).
                         build();
                 this.emailService.sendEmail(userEmailRequest);
 
                 break;
             case THERAPIST:
-                log.info("New THERAPIST registered: " + userDTO.getUsername());
+                log.info("New THERAPIST registered: " + userRegistrationDTO.getUsername());
 
                 var emailType = UserStatusEnum.ACTIVE.equals(userStatusEnum.name()) ?
                         EmailTypeEnum.WELCOME_THERAPIST : EmailTypeEnum.PENDING_THERAPIST;
 
                 var therapistRegisterRequest = EmailRequestDTO.builder().
                         emailType(emailType).
-                        language(userDTO.getLanguage()).
-                        emails(Set.of(userDTO.getEmail())).
+                        language(userRegistrationDTO.getLanguage()).
+                        emails(Set.of(userRegistrationDTO.getEmail())).
                         values(emailValues).
                         build();
 
