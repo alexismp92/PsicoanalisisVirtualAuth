@@ -1,6 +1,5 @@
-package com.psicovirtual.auth.dto.auth;
+package com.psicovirtual.auth.dto.user;
 
-import com.psicovirtual.auth.utils.enums.DegreeEnum;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -17,5 +16,5 @@ public class EducationDTO {
     private Long educationId;
     @Size(max = 100, message = "Field of study must not exceed 100 characters")
     private String fieldOfStudy;
-    private DegreeEnum degree;
+    private DegreeDTO degree;
 }

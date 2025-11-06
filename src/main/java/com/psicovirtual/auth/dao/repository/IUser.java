@@ -1,4 +1,4 @@
-package com.psicovirtual.auth.interfaces;
+package com.psicovirtual.auth.dao.repository;
 
 import com.psicovirtual.auth.entities.User;
 import com.psicovirtual.auth.exception.NotFoundException;

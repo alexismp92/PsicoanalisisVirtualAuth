@@ -42,7 +42,7 @@ public class AuthControllerTest {
 
     @Test
     @Order(1)
-    void register() throws Exception {
+    void registerTest() throws Exception {
 
         var jsonRequest = """
                 {
@@ -85,7 +85,7 @@ public class AuthControllerTest {
 
     @Test
     @Order(2)
-    void login() throws Exception {
+    void loginTest() throws Exception {
         var authRequest = AuthRequest.builder().username("jhon_doe").password("123456").build();
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/login")
@@ -97,7 +97,7 @@ public class AuthControllerTest {
 
     @Test
     @Order(3)
-    void sendResetPasswordToken() throws Exception {
+    void sendResetPasswordTokenTest() throws Exception {
 
         var resetPwdRequest = ResetPwdRequest.builder().email("jhon_doe@hotmail.com").build();
         mockMvc.perform(MockMvcRequestBuilders
@@ -110,7 +110,7 @@ public class AuthControllerTest {
 
     @Test
     @Order(4)
-    void resetPassword() throws Exception {
+    void resetPasswordTest() throws Exception {
         this.passwordResetTokens = this.passwordResetTokenService.getPasswordResetToken(1L);
 
         var updPwdRequest = UpdPwdRequest.builder().
@@ -125,7 +125,7 @@ public class AuthControllerTest {
     }
 
     @Test
-    void register_DuplicatedUsername() throws Exception {
+    void registerDuplicatedUsernameTest() throws Exception {
 
         var jsonRequest = """
                 {
@@ -159,7 +159,7 @@ public class AuthControllerTest {
     }
 
     @Test
-    void register_DuplicatedEmail() throws Exception {
+    void registerDuplicatedEmailTest() throws Exception {
 
         var jsonRequest = """
                 {
@@ -192,29 +192,29 @@ public class AuthControllerTest {
     }
 
     @Test
-    void login_invalidUser() throws Exception {
+    void loginInvalidUserTest() throws Exception {
         var authRequest = AuthRequest.builder().username("adhadoijsda").password("123456").build();
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(authRequest)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void login_invalidPassword() throws Exception {
+    void loginInvalidPasswordTest() throws Exception {
         var authRequest = AuthRequest.builder().username("jhon_doe").password("cnjdslkjsda").build();
         mockMvc.perform(MockMvcRequestBuilders
                         .post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .accept(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(authRequest)))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isUnauthorized());
     }
 
     @Test
-    void sendResetPasswordToken_NonExistentEmail() throws Exception {
+    void sendResetPasswordTokenNonExistentEmailTest() throws Exception {
 
         var resetPwdRequest = ResetPwdRequest.builder().email("testsalj@sajsak.com").build();
         mockMvc.perform(MockMvcRequestBuilders
@@ -226,7 +226,7 @@ public class AuthControllerTest {
     }
 
     @Test
-    void sendResetPasswordToken_MalformedEmail() throws Exception {
+    void sendResetPasswordTokenMalformedEmailTest() throws Exception {
 
         var resetPwdRequest = ResetPwdRequest.builder().email("testsaljsajsak.com").build();
         mockMvc.perform(MockMvcRequestBuilders
@@ -238,7 +238,7 @@ public class AuthControllerTest {
     }
 
     @Test
-    void resetPassword_InvalidToken() throws Exception {
+    void resetPasswordInvalidTokenTest() throws Exception {
 
         var updPwdRequest = UpdPwdRequest.builder().
                 token("saynd8a7tf67wt74y2bhjjsaa").newPassword("1234567").confirmedPassword("1234567").build();

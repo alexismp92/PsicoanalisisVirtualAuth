@@ -23,6 +23,6 @@ public class Phone {
     @OneToOne
     @JoinColumn(name = "country_id", nullable = false)
     private Country country;
-    private String phone;
+    private String phoneNumber;
 
 }

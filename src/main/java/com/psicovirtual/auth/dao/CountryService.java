@@ -1,10 +1,8 @@
 package com.psicovirtual.auth.dao;
 
 import com.psicovirtual.auth.dao.repository.ICountryRepo;
-import com.psicovirtual.auth.dto.auth.CountryDTO;
 import com.psicovirtual.auth.entities.Country;
 import com.psicovirtual.auth.exception.NotFoundException;
-import com.psicovirtual.auth.mapper.IEntityMapper;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

@@ -1,8 +1,8 @@
 package com.psicovirtual.auth.dto.auth;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.psicovirtual.auth.utils.enums.RoleEnum;
 import com.psicovirtual.auth.utils.enums.LanguageEnum;
+import com.psicovirtual.auth.utils.enums.RoleEnum;
 import jakarta.validation.constraints.*;
 import lombok.Builder;
 import lombok.Data;
@@ -39,7 +39,7 @@ public class UserRegistrationDTO {
     @DateTimeFormat(pattern = "DD-MM-YYYY")
     private LocalDate dob;
     private String country;
-    private Set<PhoneDTO> phones;
+    private Set<PhoneRegDTO> phones;
     private Set<String> documents;
-    private Set<EducationDTO> educations;
+    private Set<EducationRegDTO> educations;
 }

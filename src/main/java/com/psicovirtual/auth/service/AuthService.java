@@ -41,8 +41,6 @@ public class AuthService {
     private final LanguageService languageService;
     private final UserStatusService userStatusService;
     private final CountryService countryService;
-    private final PhoneTypeService phoneTypeService;
-    private final DegreeService degreeService;
     private final AuthenticationManager authenticationManager;
     private final BCryptPasswordEncoder bCryptPasswordEncoder;
     private final JwtService jwtService;
@@ -95,29 +93,29 @@ public class AuthService {
 
             var userCountry = this.countryService.getCountryByName(userRegistrationDTO.getCountry());
 
-            var phones = buildPhones(userRegistrationDTO);
+            var phones = this.userService.buildPhones(userRegistrationDTO.getPhones());
 
             Set<Document> documents = null;
             Set<Education> educations = null;
 
             if(RoleEnum.THERAPIST.name().equalsIgnoreCase(role.getRoleName())){
                 log.info("Set therapist registration");
-                documents = buildDocuments(userRegistrationDTO);
-                educations = buildEducations(userRegistrationDTO);
+                documents = this.userService.buildDocuments(userRegistrationDTO.getDocuments());
+                educations = this.userService.buildEducations(userRegistrationDTO.getEducations());
             }
 
             var user = IEntityMapper.INSTANCE.
                     UserRegistrationDTOToEntity(userRegistrationDTO, roles, userStatus, language, userCountry, phones, documents, educations);
 
-            this.userService.saveUser(user);
-
-            buildRegistrationEmailNotification(userRegistrationDTO, UserStatusEnum.fromId(userStatus.getStatusName()));
+            var savedUser = this.userService.saveUser(user);
 
             log.info("user saved. Generating token");
 
-            // this section should be completed once they confirmed the email
-            jwt = this.jwtService.generateToken(user, jwtExpirationTime, issuer);
-            refreshJwt = this.jwtService.generateToken(user, jwtRefreshExpirationTime, issuer);
+            buildRegistrationEmailNotification(userRegistrationDTO, UserStatusEnum.fromId(userStatus.getStatusName()));
+
+            var jwtClaims = buildJWTClaims(savedUser.getUserId());
+            jwt = this.jwtService.generateToken(jwtClaims, savedUser, jwtExpirationTime, issuer);
+            refreshJwt = this.jwtService.generateToken(jwtClaims, savedUser, jwtRefreshExpirationTime, issuer);
 
         }catch (NotFoundException ex){
             throw new UserException(ex.getMessage());
@@ -174,8 +172,11 @@ public class AuthService {
                 new UsernamePasswordAuthenticationToken(user.getUsername(), authRequest.getPassword(), user.getAuthorities()));
 
         log.info("user " + authRequest.getUsername() +" found. Generating jwt token");
-        final String jwt = this.jwtService.generateToken(user, jwtExpirationTime, issuer);
-        final String refreshJwt = this.jwtService.generateToken(user, jwtRefreshExpirationTime, issuer);
+
+        var jwtClaims = buildJWTClaims(user.getUserId());
+
+        final String jwt = this.jwtService.generateToken(jwtClaims, user, jwtExpirationTime, issuer);
+        final String refreshJwt = this.jwtService.generateToken(jwtClaims, user, jwtRefreshExpirationTime, issuer);
 
         return AuthResponse.builder().accessToken(jwt).refreshToken(refreshJwt).build();
     }
@@ -250,48 +251,6 @@ public class AuthService {
         refreshJwt = this.jwtService.generateToken(user, jwtRefreshExpirationTime);
 
         return AuthResponse.builder().accessToken(jwt).refreshToken(refreshJwt).build();
-    }
-
-    /** Method to build the phones set from the DTO
-     * @param userRegistrationDTO
-     * @return
-     * @throws NotFoundException
-     */
-    private Set<Phone> buildPhones(UserRegistrationDTO userRegistrationDTO) throws NotFoundException {
-        Set<Phone> phones = new HashSet<>();
-        for(var phone : userRegistrationDTO.getPhones()){
-            var phoneCountry = this.countryService.getCountryByName(phone.getCountry());
-            var phoneType = this.phoneTypeService.getPhoneType(phone.getPhoneType().name());
-            var phoneNumber = phone.getPhoneNumber();
-            phones.add(Phone.builder().country(phoneCountry).phoneType(phoneType).phone(phoneNumber).build());
-        }
-        return phones;
-    }
-
-    /** Method to build the documents set from the DTO
-     * @param userRegistrationDTO
-     * @return
-     */
-    private Set<Document> buildDocuments(UserRegistrationDTO userRegistrationDTO){
-        Set<Document> documents = new HashSet<>();
-        for(var document : userRegistrationDTO.getDocuments()){
-            documents.add(Document.builder().location(document).build());
-        }
-        return documents;
-    }
-
-    /** Method to build the educations set from the DTO
-     * @param userRegistrationDTO
-     * @return
-     * @throws NotFoundException
-     */
-    private Set<Education> buildEducations(UserRegistrationDTO userRegistrationDTO) throws NotFoundException {
-        Set<Education> educations = new HashSet<>();
-        for(var education : userRegistrationDTO.getEducations()){
-            var degree = this.degreeService.getDegree(education.getDegree().name());
-            educations.add(Education.builder().fieldOfStudy(education.getFieldOfStudy()).degree(degree).build());
-        }
-        return educations;
     }
 
     private User getAuthenticatedUser(String authorization) {
@@ -401,6 +360,12 @@ public class AuthService {
             log.info("user " + user.getUsername() +" was banned permanently");
             throw new UserException("user " + user.getUsername() +" was banned permanently");
         }
+    }
+
+    private static HashMap<String, Object> buildJWTClaims(Long userId){
+        HashMap<String, Object> claims = new HashMap<>();
+        claims.put("userId", userId);
+        return claims;
     }
 
 }

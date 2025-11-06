@@ -1,6 +1,5 @@
-package com.psicovirtual.auth.dto.auth;
+package com.psicovirtual.auth.dto.user;
 
-import com.psicovirtual.auth.utils.enums.PhoneTypeEnum;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
@@ -13,10 +12,9 @@ public class PhoneDTO {
     @PositiveOrZero
     private long phoneId;
     @NotBlank
-    private PhoneTypeEnum phoneType;
+    private PhoneTypeDTO phoneType;
     @NotBlank
-    @Size(min = 10, max = 10, message = "phone number should be 10 characters")
-    private String country;
+    private CountryDTO country;
     @NotBlank
     @Size(min = 10, max = 10, message = "phone number should be 10 characters")
     private String phoneNumber;

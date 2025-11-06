@@ -1,6 +1,7 @@
 package com.psicovirtual.auth.mapper;
 
 import com.psicovirtual.auth.dto.auth.UserRegistrationDTO;
+import com.psicovirtual.auth.dto.user.UserDTO;
 import com.psicovirtual.auth.entities.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -28,5 +29,9 @@ public interface IEntityMapper {
                          Set<Phone> phones,
                          Set<Document> documents,
                          Set<Education> educations);
+
+    User userDTOToUser(UserDTO userDTO);
+
+    UserDTO entityToUserDTO(User user);
 
 }

@@ -6,7 +6,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -19,6 +21,7 @@ import static com.psicovirtual.auth.utils.EnvUtils.isRunningLocal;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
@@ -39,8 +42,8 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(LOGIN_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(SWAGGER_ENDPOINTS).permitAll());
-        http.authorizeHttpRequests(auth -> auth.requestMatchers(REGISTRY_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(H2_ENDPOINTS).permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, USER_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
         http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));
         http.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
