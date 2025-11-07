@@ -308,7 +308,7 @@ public class AuthService {
             case THERAPIST:
                 log.info("New THERAPIST registered: " + userRegistrationDTO.getUsername());
 
-                var emailType = UserStatusEnum.ACTIVE.equals(userStatusEnum.name()) ?
+                var emailType = UserStatusEnum.ACTIVE.equals(userStatusEnum) ?
                         EmailTypeEnum.WELCOME_THERAPIST : EmailTypeEnum.PENDING_THERAPIST;
 
                 var therapistRegisterRequest = EmailRequestDTO.builder().

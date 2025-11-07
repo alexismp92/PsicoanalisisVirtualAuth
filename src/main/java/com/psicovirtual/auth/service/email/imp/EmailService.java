@@ -22,7 +22,7 @@ import static com.psicovirtual.auth.utils.ConversionUtils.parseObjectToJson;
 public class EmailService implements IEmailOperations {
 
     private final EmailProperties emailProperties;
-    private final WebClient.Builder webClientBuilder;
+    private final WebClient webClient;
 
 
     @Override
@@ -45,12 +45,11 @@ public class EmailService implements IEmailOperations {
         log.info("Creating web client to send email");
         log.info("url: " + emailProperties.getBaseUrl());
 
-        final var webClient = webClientBuilder.baseUrl(emailProperties.getBaseUrl()).build();
-
+        var uri = String.format("%s/%s", emailProperties.getBaseUrl(),emailProperties.getPath());
         var json = parseObjectToJson(emailRequestDTO);
 
         webClient.post()
-                .uri(emailProperties.getPath())
+                .uri(uri)
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(BodyInserters.fromValue(json))
                 .retrieve()

@@ -43,6 +43,7 @@ public class SecurityConfig {
         http.authorizeHttpRequests(auth -> auth.requestMatchers(LOGIN_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(SWAGGER_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(H2_ENDPOINTS).permitAll());
+        http.authorizeHttpRequests(auth -> auth.requestMatchers(ACTUATOR_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.GET, USER_ENDPOINTS).permitAll());
         http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated());
         http.headers(headers -> headers.frameOptions(frameOptions -> frameOptions.disable()));

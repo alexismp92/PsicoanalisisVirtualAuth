@@ -8,6 +8,7 @@ public class Constants {
     public static final String [] SWAGGER_ENDPOINTS = {"swagger-ui/**","swagger-resources/**", "v3/api-docs/**", "/webjars/**", "api-docs/**"};
     public static final String [] LOGIN_ENDPOINTS = {"/auth/**"};
     public static final String [] H2_ENDPOINTS = {"/h2-console/**"};
+    public static final String[] ACTUATOR_ENDPOINTS = {"/actuator/health", "/actuator/info", "/actuator/metrics", "/actuator/prometheus"};
     public static final String[] USER_ENDPOINTS = {"/users"};
 
     //ENVIRONMENT
