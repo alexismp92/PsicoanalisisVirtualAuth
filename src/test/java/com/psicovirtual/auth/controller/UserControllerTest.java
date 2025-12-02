@@ -50,9 +50,6 @@ class UserControllerTest {
                           "phoneNumber": "1234567890"
                         }
                       ],
-                      "documents": [
-                        "/documents/img_94079318023.jpg"
-                      ],
                       "educations": [
                         {
                           "degree" : "MASTER",
@@ -182,6 +179,25 @@ class UserControllerTest {
         when(jwtService.getCurrentUserId()).thenReturn(userId);
 
         mockMvc.perform(put("/users/{id}", userId).secure(true)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonRequest))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    @WithMockUser(username = "jhondoe")
+    void updateUserDocumentsTest() throws Exception {
+        long userId = 1L;
+
+        var jsonRequest = """
+            [
+                "/docs/document2.jpg"
+            ]        
+            """;
+
+        when(jwtService.getCurrentUserId()).thenReturn(userId);
+
+        mockMvc.perform(patch("/users/{id}/documents", userId).secure(true)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonRequest))
                 .andExpect(status().isOk());

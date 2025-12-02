@@ -19,9 +19,6 @@ Content-Type: application/json
       "phoneNumber": "5512345678"
     }
   ],
-  "documents": [
-    "/docs/document1.jpg"
-  ],
   "educations": [
     {
       "fieldOfStudy": "Psychology",
@@ -51,9 +48,6 @@ Content-Type: application/json
 "country": "Mexico",
 "phoneNumber": "5512345678"
 }
-],
-"documents": [
-"/docs/document1.jpg"
 ],
 "educations": [
 {

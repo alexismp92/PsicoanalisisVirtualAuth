@@ -19,7 +19,6 @@ public interface IEntityMapper {
     @Mapping(source = "language", target = "language")
     @Mapping(source = "country", target = "country")
     @Mapping(source = "phones", target = "phones")
-    @Mapping(source = "documents", target = "documents")
     @Mapping(source = "educations", target = "educations")
     User UserRegistrationDTOToEntity(UserRegistrationDTO user,
                          Set<Role> roles,
@@ -27,7 +26,6 @@ public interface IEntityMapper {
                          Language language,
                          Country country,
                          Set<Phone> phones,
-                         Set<Document> documents,
                          Set<Education> educations);
 
     User userDTOToUser(UserDTO userDTO);

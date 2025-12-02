@@ -18,6 +18,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Set;
+
 @Slf4j
 @RequiredArgsConstructor
 @Controller
@@ -45,6 +47,18 @@ public class UserController {
         log.info("getting user by id {}", userId);
         return new ResponseEntity<>(this.userService.getUserById(userId), HttpStatus.OK);
     }
+
+    @PatchMapping("/{id}/documents")
+    @PreAuthorize("#id == @jwtService.getCurrentUserId()")
+    @Operation(summary = "Save document location", description = "Save document location by user id")
+    @SecurityRequirement(name = "BearerAuth")  // <-- Add this
+    public ResponseEntity<UserDTO> updateUserDocuments(
+            @PathVariable(name = "id") Long id,
+            @Valid @RequestBody Set<String> documents) throws Exception {
+        log.info("updating user " + id);
+        return new ResponseEntity<>(this.userService.updateUser(id, documents), HttpStatus.OK);
+    }
+
 
     @PutMapping("/{id}")
     @PreAuthorize("#id == @jwtService.getCurrentUserId()")

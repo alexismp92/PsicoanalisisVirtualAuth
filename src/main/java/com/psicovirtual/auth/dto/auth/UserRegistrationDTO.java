@@ -40,6 +40,5 @@ public class UserRegistrationDTO {
     private LocalDate dob;
     private String country;
     private Set<PhoneRegDTO> phones;
-    private Set<String> documents;
     private Set<EducationRegDTO> educations;
 }

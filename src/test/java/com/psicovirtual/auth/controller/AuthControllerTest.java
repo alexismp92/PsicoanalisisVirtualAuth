@@ -62,9 +62,6 @@ public class AuthControllerTest {
                           "phoneNumber": "1234567890"
                         }
                       ],
-                      "documents": [
-                        "/documents/img_94079318023.jpg"
-                      ],
                       "educations": [
                         {
                           "degree" : "MASTER",

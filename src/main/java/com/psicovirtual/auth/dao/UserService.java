@@ -15,7 +15,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -91,6 +90,24 @@ public class UserService implements IUser {
         }
 
         return this.iUserRepo.save(user);
+    }
+
+    @Transactional
+    public UserDTO updateUser(long userId, Set<String> documents) throws UserException {
+        log.info("update user " + userId);
+        UserDTO updatedUserDTO;
+        try{
+            var userToUpdate = this.iUserRepo.findById(userId).orElseThrow(()-> new NotFoundException("user with id " + userId + " not found"));
+            var documentEntity = buildDocuments(documents);
+            userToUpdate.setDocuments(documentEntity);
+            var updateUser = updateUser(userToUpdate);
+            updatedUserDTO = IEntityMapper.INSTANCE.entityToUserDTO(updateUser);
+
+        }catch (NotFoundException ex){
+            throw new UserException(ex.getMessage());
+        }
+
+        return updatedUserDTO;
     }
 
     @Transactional

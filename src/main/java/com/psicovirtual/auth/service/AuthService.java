@@ -95,17 +95,15 @@ public class AuthService {
 
             var phones = this.userService.buildPhones(userRegistrationDTO.getPhones());
 
-            Set<Document> documents = null;
             Set<Education> educations = null;
 
             if(RoleEnum.THERAPIST.name().equalsIgnoreCase(role.getRoleName())){
                 log.info("Set therapist registration");
-                documents = this.userService.buildDocuments(userRegistrationDTO.getDocuments());
                 educations = this.userService.buildEducations(userRegistrationDTO.getEducations());
             }
 
             var user = IEntityMapper.INSTANCE.
-                    UserRegistrationDTOToEntity(userRegistrationDTO, roles, userStatus, language, userCountry, phones, documents, educations);
+                    UserRegistrationDTOToEntity(userRegistrationDTO, roles, userStatus, language, userCountry, phones, educations);
 
             var savedUser = this.userService.saveUser(user);
 
@@ -132,10 +130,6 @@ public class AuthService {
 
         if(RoleEnum.THERAPIST.equals(userRegistrationDTO.getRole())){
             log.info("Validate therapist fields");
-
-            if(userRegistrationDTO.getDocuments().isEmpty()){
-                throw new UserException("Therapist must provide at least one document");
-            }
 
             if(userRegistrationDTO.getEducations().isEmpty()){
                 throw new UserException("Therapist must provide at least one education");
