@@ -1,0 +1,83 @@
+## USER REGISTRATION
+POST http://localhost:8081/auth/register
+Content-Type: application/json
+
+{
+  "username": "jhondoe",
+  "password": "123456",
+  "role": "THERAPIST",
+  "language": "ENGLISH",
+  "name": "Jhon",
+  "lastname": "Doe",
+  "secondLastname": "Doe",
+  "dob": "1992-04-01",
+  "country": "Mexico",
+  "phones": [
+    {
+      "phoneType": "MOBILE",
+      "country": "Mexico",
+      "phoneNumber": "5512345678"
+    }
+  ],
+  "educations": [
+    {
+      "fieldOfStudy": "Psychology",
+      "degree": "BACHELOR"
+    }
+  ],
+  "email": "jhondoe@hotmail.com"
+}
+
+###
+
+POST http://localhost:8081/auth/register
+Content-Type: application/json
+
+{
+"username": "janedoe",
+"password": "123456",
+"role": "THERAPIST",
+"language": "ENGLISH",
+"name": "Jane",
+"lastname": "Doe",
+"dob": "2000-02-02",
+"country": "Mexico",
+"phones": [
+{
+"phoneType": "MOBILE",
+"country": "Mexico",
+"phoneNumber": "5512345678"
+}
+],
+"educations": [
+{
+"fieldOfStudy": "Psychology",
+"degree": "BACHELOR"
+}
+],
+"email": "janedoe@hotmail.com"
+}
+
+###
+
+POST http://localhost:8081/auth/register
+Content-Type: application/json
+
+{
+"username": "client1",
+"password": "123456",
+"role": "USER",
+"language": "ENGLISH",
+"name": "William",
+"lastname": "Johnson",
+"dob": "2010-05-22",
+"country": "Mexico",
+"phones": [
+{
+"phoneType": "MOBILE",
+"country": "Mexico",
+"phoneNumber": "5512345678"
+}
+],
+"email": "willjhonson@gmail.com"
+}

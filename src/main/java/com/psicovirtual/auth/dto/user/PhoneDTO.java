@@ -1,0 +1,21 @@
+package com.psicovirtual.auth.dto.user;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import lombok.Builder;
+import lombok.Data;
+
+@Data
+@Builder
+public class PhoneDTO {
+    @PositiveOrZero
+    private long phoneId;
+    @NotBlank
+    private PhoneTypeDTO phoneType;
+    @NotBlank
+    private CountryDTO country;
+    @NotBlank
+    @Size(min = 10, max = 10, message = "phone number should be 10 characters")
+    private String phoneNumber;
+}
